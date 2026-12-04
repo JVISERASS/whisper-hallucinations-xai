@@ -1,0 +1,36 @@
+data/raw/
+data/processed/
+results/**/*.pt
+results/**/*.npz
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+results/**/*.parquet
+results/**/*.log
+results/*.log
+data/*.log
+results/
+report/*.aux
+report/*.log
+report/*.out
+report/*.bbl
+report/*.blg
+report/*.fls
+report/*.fdb_latexmk
+notebooks/colab_fase2.ipynb
+report/*.synctex.gz
+
+# material de estudio (no se entrega)
+teach/
+
+# no forma parte de la entrega
+_2026__XAI__Final_Project.pdf
+data/*.log
+scripts/build_colab.py
+# figuras generadas que el informe no usa (usa f1/f2 de test y f3/f7 de dev)
+figures/f1_condiciones_dev.*
+figures/f2_audio_share_dev.*
+figures/f3_caso_local_test.*
+figures/f7_casos_locales_test.*
+docs/

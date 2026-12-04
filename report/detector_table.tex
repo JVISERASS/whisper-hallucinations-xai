@@ -1,0 +1,14 @@
+\begin{tabular}{lcccc}
+\toprule
+Method & Recall & Real words flagged & Hallucinated words left & WER \\
+\midrule
+No filter & 0\% & 0.0\% & 1474/1474 & 3.2\% \\
+Low audio share (XAI) & 97\% & 5.3\% & 40/1474 & 6.8\% \\
+Low token log-prob & 24\% & 4.3\% & 1114/1474 & 7.0\% \\
+Low audio share at the edge (XAI) & 97\% & 0.3\% & 45/1474 & 1.9\% \\
+Whisper's own silence rule & 0\% & 0.0\% & 1474/1474 & 3.2\% \\
+Repeated 3-gram (exploratory) & 77\% & 0.1\% & 342/1474 & 2.0\% \\
+Audio share or 3-gram (exploratory) & 97\% & 5.3\% & 38/1474 & 6.9\% \\
+Silero VAD, then transcribe again & -- & -- & 5/1474 & 1.6\% \\
+\bottomrule
+\end{tabular}

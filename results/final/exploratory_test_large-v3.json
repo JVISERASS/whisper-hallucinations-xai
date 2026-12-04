@@ -1,0 +1,82 @@
+{
+  "split": "test",
+  "loop_words": 100,
+  "n_loops": 2,
+  "loop_words_total": 734,
+  "E1_sin_bucles": {
+    "n_hall": 740,
+    "n_ref": 568,
+    "audio_share": {
+      "auroc": 0.9742362961553104,
+      "ci": [
+        0.9554854598064514,
+        0.9873116597320253
+      ]
+    },
+    "token_logprob": {
+      "auroc": 0.8169894366197183,
+      "ci": [
+        0.7857127201918277,
+        0.8563772005593429
+      ]
+    }
+  },
+  "E2_por_evento": {
+    "n_hall": 87,
+    "n_ref": 73,
+    "audio_share": {
+      "auroc": 0.9034797669658322,
+      "ci": [
+        0.7944744744744745,
+        0.9868452804308068
+      ]
+    },
+    "token_logprob": {
+      "auroc": 0.9113525429066289,
+      "ci": [
+        0.8648096860013894,
+        0.9449984069223009
+      ]
+    }
+  },
+  "E3_alarma": {
+    "n_with": 87,
+    "n_without": 4931,
+    "audio_share": {
+      "tpr": 0.9540229885057471,
+      "fpr": 0.5609409856012979
+    },
+    "token_logprob": {
+      "tpr": 1.0,
+      "fpr": 0.5846684242547151
+    },
+    "edge": {
+      "tpr": 0.8275862068965517,
+      "fpr": 0.0314337862502535
+    }
+  },
+  "E4_palabras_partidas": {
+    "events": 7,
+    "vad_remaining": 5,
+    "vad_total": 5
+  },
+  "E6_confianza": {
+    "first_hall": 0.3325799025826491,
+    "rest_hall": 0.9854376543006024,
+    "all_hall": 0.9832741394416815,
+    "real": 0.9974710686174045,
+    "substitution": 0.8552734959046293,
+    "n_events": 87
+  },
+  "E7_baselines": {
+    "edge_logprob": {
+      "recall": 0.14993215739484397,
+      "real_flagged": 0.0022127819470393606
+    },
+    "compression_2.4": {
+      "events": 4,
+      "n_events": 87,
+      "fpr": 0.0
+    }
+  }
+}

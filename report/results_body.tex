@@ -1,0 +1,89 @@
+Results are on \textbf{\confirmSplit} unless stated; sanity checks use dev. Analyses added after opening test are
+marked \emph{post hoc}.
+
+\subsection{Where Whisper hallucinates}
+\begin{figure}[!htb]
+\centering
+\figura{0.49\linewidth}{../figures/f1_condiciones_\confirmSplit.pdf}\hfill
+\figura{0.46\linewidth}{../figures/f1b_que_ruido_dispara_dev.pdf}
+\caption{Left: share of clips with a hallucination per condition (\texttt{large-v3}, test). Right (dev): which 20\,s
+noise after the speech triggers it.}
+\label{fig:cond}
+\end{figure}
+
+\texttt{whisper-large-v3} produces \largeHall{} hallucinated words in \largeEvents{} events from \largeEvClips{} clips,
+almost all with non-speech \emph{after} the sentence (Fig.~\ref{fig:cond}): \postTwentyRate{} of clips with 20\,s of
+noise after the speech, \floorTwentyRate{} with 20\,s of the noise floor, \preRate{} with audio before it.
+\texttt{whisper-small} hallucinates in only \smallEvClips{} clips, nearly always in a loop.
+
+In \nCopyEv{} events Whisper \textbf{writes the sentence again}. Of the other \nNewEv: \nLoops{} loops (``la ley de la
+ley\ldots'', \loopWords{} words), \nSplitEv{} split words that the labelling got wrong (Section~\ref{sec:disc}), and short
+invented sentences such as ``qué pasa si la carpa se levanta'' (\emph{what if the tent goes up}).
+
+\subsection{Audio or text? (H1)}
+\begin{figure}[!htb]
+\centering
+\figura{\linewidth}{../figures/f2_audio_share_\confirmSplit.pdf}
+\caption{(a) Audio share of the first token, by role. (b) ROC for hallucinated vs.\ twin words; the dotted line is the
+budget of 5\,\% of real words flagged. (c) Audio share by token position in the copy (median and IQR).}
+\label{fig:share}
+\end{figure}
+
+\textbf{H1 holds.} The median audio share is \shareHall{} for hallucinated words, \shareTwin{} for their twins and
+\shareReal{} for words in clean clips (Fig.~\ref{fig:share}a). AUROC hallucinated vs.\ twin: \textbf{\aucTwin{}
+[\aucTwinLo, \aucTwinHi]}. The token log-prob reaches only \aucTwinLP: Whisper is sure of what it invents.
+
+Two caveats (post hoc). Without the two loops, the AUROC is \aucNoLoop{} (log-prob \aucNoLoopLP). \textbf{Per event},
+the log-prob catches up (\aucEvent{} vs.\ \aucEventLP): the model's confidence drops on average during a hallucination,
+but it does not say \emph{which} words are extra. The audio share does.
+
+The copy does not start from the audio and then autocomplete (Fig.~\ref{fig:share}c): its first token already has a low
+audio share (\shareFirstHall, vs.\ \shareFirstTwin{} in the real copy), and the rest fall further (\shareLaterHall).
+
+\subsection{The mechanism: copying the text}
+\begin{figure}[!htb]
+\centering
+\figura{0.85\linewidth}{../figures/f3_caso_local_dev.pdf}
+\caption{Local case: the most confident hallucination (dev). (a) Speech, then added noise. (b, c) Logit drop when each
+second is masked, for the real and the hallucinated copy of the same word: both rely only on the seconds of speech,
+the hallucinated one weakly, and the added noise has no effect. (d) Text occlusion: the twin and the token before it stand
+out (blue).}
+\label{fig:local}
+\end{figure}
+
+Occluding the previous text one token at a time (dev) shows a copy signature: \copyFrac{} of the context's effect falls
+on the twin and the token before it (chance: \copyChance), the pattern of induction heads~\cite{olsson2022induction}.
+Masking the speech lowers the twin's logit by \occSpeechTwin{} but the hallucinated word's by only \occSpeechHall;
+masking the added noise barely moves it (\occAddedHall). \textbf{The noise does not supply the content.} What little
+audio the copy uses points back to the original word (Fig.~\ref{fig:local}).
+
+\subsection{Can the explanations be trusted?}
+\begin{figure}[!htb]
+\centering
+\figura{0.66\linewidth}{../figures/f4_sanity_dev.pdf}\hfill
+\figura{0.33\linewidth}{../figures/f5_ig_camino.pdf}
+\caption{(a) Cascading randomisation of the decoder; dashed lines are each method's pass line. (b) Deletion and
+insertion of 1\,s chunks. (c) Token logit along the IG path: the joint path oscillates and cannot be integrated.}
+\label{fig:sanity}
+\end{figure}
+
+\begin{table}[!htb]
+\centering\small
+\caption{Scorecard of the explanations (dev). Faithful = beats random and energy orders in deletion and insertion.
+Completeness: words whose IG attributions sum to the logit within 5\,\%. $^\dagger$ below the 0.7 stability bar.}
+\label{tab:score}
+\resizebox{\linewidth}{!}{\input{scorecard.tex}}
+\end{table}
+
+Table~\ref{tab:score} sums up the checks.
+\begin{itemize}
+\item \textbf{Randomisation.} IG and occlusion are \aOneVerdict: with the whole decoder randomised, the IG map still
+correlates \rhoIGall{} with the original (energy map: \rhoEnergy). The encoder is not randomised and still knows where
+the speech is. Cross-attention \textbf{fails}.
+\item \textbf{Faithfulness.} All three methods pass, which shows the test is weak at 1\,s: pointing at the speech is
+enough.
+\item \textbf{Completeness.} IG sums correctly for \complReal{} of real words and \complTwin{} of twins, but only
+\complHall{} of hallucinated words, whose audio attribution is tiny. This is why the headline uses exact Shapley, and
+why time maps of hallucinated words come from occlusion.
+\end{itemize}
+Labels: IG and occlusion \emph{\labelIG}; attention \emph{\labelAttn}.

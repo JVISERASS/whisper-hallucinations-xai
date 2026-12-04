@@ -1,0 +1,14 @@
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrccc}
+\toprule
+Setting & Clips & Events & Rate (20\,s) & H1: AUROC [CI] & H2: AS / LP (real) & Edge / relative \\
+\midrule
+Spanish (large-v3) & 386 & 87 & 16\% & 0.99 [0.96, 0.99] & 97\% / 24\% (5\%) & 97\% / 88\% \\
+English$^\dagger$ & 300 & 3 & 0.7\% & 0.97 [0.95, 0.99] & 86\% / 18\% (5\%)$^\ast$ & 91\% / 11\% \\
+French & 300 & 26 & 5\% & 0.96 [0.93, 0.98] & 92\% / 23\% (6\%) & 92\% / 38\% \\
+Galician & 300 & 368 & 57\% & 0.97 [0.95, 0.98] & 95\% / 20\% (4\%) & 96\% / 70\% \\
+Spanish, medium$^\dagger$ & 386 & 1 & 0\% & -- & -- & -- \\
+Spanish, large-v3-turbo & 386 & 66 & 12\% & 0.98 [0.94, 0.99] & 98\% / 23\% (31\%) & 99\% / 68\% \\
+Spanish, beam 5 + fallback & 386 & 37 & 6\% & 0.99 [0.97, 1.00] & 92\% / 79\% (4\%)$^\ast$ & 93\% / 89\% \\
+\bottomrule
+\end{tabular}

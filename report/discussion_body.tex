@@ -1,0 +1,29 @@
+\label{sec:disc}
+\textbf{The thesis.} Here, \texttt{whisper-large-v3} hallucinations do not take their content from the audio. When
+non-speech is left over in the window, the decoder fills it with its own text, mostly a copy of the sentence. The
+non-speech is the trigger: it keeps the transcript open. A simple, exact explanation separates these words from real
+ones better than the model's confidence, and this replicates across languages, model sizes and decoding.
+
+\textbf{The explanations corrected labels.} One dev event with silence before the speech had its \emph{first} copy
+labelled as hallucinated, but its audio share (0.37) was that of a real word; Whisper's timestamps confirmed the label
+was wrong. On test, ``lapp'' and ``verbi'' had real-word audio shares too: they were split words (``Dunlap'' $\to$ ``Don
+Lapp''), not hallucinations.
+
+\textbf{Where the explanations mislead.}
+\begin{itemize}
+\item \textbf{A low audio share is not a verdict.} A real repetition also scores low, and words that are easy to predict
+from context score lower. Reading it as ``false'' would delete correct text; it means ``look again''.
+\item \textbf{The audio share depends on the chosen absences} (log-mel floor, zero embeddings). Another choice changes
+the scale but keeps the ranking. It was not tested with weight randomisation.
+\item \textbf{IG maps of hallucinated words fail completeness}, and joint IG does not converge: a 32-step map would have
+looked fine and been wrong.
+\item \textbf{Attention looks plausible but fails randomisation.}
+\end{itemize}
+
+\textbf{Limitations.} The added audio is synthetic: real consultations have pauses, overlapping talk and spontaneous
+speech. The clips were selected with \texttt{whisper-small}, which may favour easy speech. Events are few
+(\largeEvents{} on test) and clustered by clip. The labels assume Whisper transcribes in time order. The second set of
+experiments was designed after opening test, so it is exploratory.
+
+\textbf{Future work.} Real long recordings with pauses; a rule that handles real repetitions without losing recall; and
+a study with real reviewers to measure whether audio-share flags improve their review.

@@ -1,0 +1,11 @@
+\begin{tabular}{lcccccccl}
+\toprule
+Method & Randomisation ($\rho$ rand. / energy) & Del.$\downarrow$ & Ins.$\uparrow$ & Faithfulness & Completeness & Stab. baseline & Stab. model & Label \\
+\midrule
+IG (audio only) & inconclusive (0.46 / 0.60) & 0.05 & 0.85 & faithful & fail (68\,\%) & 0.69$^\dagger$ & 0.75 & use with caution \\
+Occlusion (1\,s) & inconclusive (0.13 / 0.24) & 0.05 & 0.96 & faithful & n/a & 0.61$^\dagger$ & 0.55$^\dagger$ & use with caution \\
+Cross-attention & fail (0.20 / 0.04) & 0.04 & 0.85 & faithful & n/a & n/a & 0.81 & not reliable \\
+Energy (control) & -- & 0.29 & 0.68 & -- & -- & -- & -- & control \\
+Random (control) & -- & 0.46 & 0.45 & -- & -- & -- & -- & control \\
+\bottomrule
+\end{tabular}

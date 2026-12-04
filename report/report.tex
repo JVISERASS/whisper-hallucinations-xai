@@ -1,0 +1,110 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,amssymb,xcolor,caption,subcaption,enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=2pt}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.85}\setcounter{topnumber}{3}\setcounter{totalnumber}{5}
+\input{numbers.tex}
+\newcommand{\figura}[2]{\IfFileExists{#2}{\includegraphics[width=#1]{#2}}{\fbox{\parbox{#1}{\centering\small (missing figure: \texttt{\detokenize{#2}})}}}}
+
+\title{\textbf{Whisper says it twice: where do its hallucinations come from?}\\[2pt]
+\large An XAI audit and an actionable detector}
+\author{Javier Viseras \\ \small Master in Artificial Intelligence, ICAI, Universidad Pontificia Comillas \\
+\small Explainable Artificial Intelligence, final project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+When a speech recogniser invents text, the person checking the transcript needs to know which words the audio
+supports. I add silence or noise to \nClips{} Spanish sentences from FLEURS and audit \texttt{whisper-large-v3}. It
+hallucinates when $\geq 10$\,s of non-speech follow the speech, and in \nCopyEv{} of \largeEvents{} events it
+\emph{writes the sentence again}. A two-player Shapley value (audio vs.\ previous text) shows that these words come
+from the text: their \emph{audio share} is \shareHall, against \shareTwin{} for the same word in the real copy (AUROC
+\aucTwin; the token log-prob reaches \aucTwinLP). Flagging the low-audio-share stretch at the end of the transcript
+catches \recallEdge{} of hallucinated words, flags \flagEdge{} of real ones and cuts WER from \werBefore{} to
+\werAfterEdge. Trimming the non-speech with a VAD works better (\vadWER) when the pipeline can be changed.
+\end{abstract}
+
+\section{Introduction}
+Whisper~\cite{radford2023whisper} is widely used to transcribe locally, for example in medical consultations or
+meetings. Its most dangerous failure is the \emph{hallucination}: fluent text that is not in the audio, often written
+with high confidence~\cite{koenecke2024careless}. The \textbf{stakeholder} is a team that transcribes locally and
+reviews the output. They need to know \emph{which words the audio does not support}, and an explanation only helps them
+if it is faithful to the model.
+
+\textbf{Question.} When Whisper hallucinates, does the word come from the audio or from the decoder's \emph{prior}, the
+tokens it has already written? I test two hypotheses:
+\begin{itemize}
+\item \textbf{H1:} a hallucinated word gets a lower audio share than the same word when it was really spoken.
+\item \textbf{H2:} flagging words with a low audio share catches more hallucinations than the model's own confidence
+(token log-prob) at the same rate of false alarms.
+\end{itemize}
+A \emph{hallucination} is text with no acoustic support, written over silence or noise. A misheard word over real
+speech is a recognition error and is not studied.
+
+\section{Data and methods}
+\textbf{Data.} FLEURS \texttt{es\_419}~\cite{conneau2022fleurs}: Wikipedia sentences read aloud. I keep clips of
+$\leq 10$\,s (so a clip plus 20\,s of added audio fits Whisper's 30\,s window) that \texttt{whisper-small} transcribes
+with WER $\leq 10$\,\%: \nClips{} clips, split by sentence into dev (\nDev) and test (\nTest). Thresholds and code were
+fixed on dev; test was opened once. Each clip gets \textbf{13 conditions}: clean; 1, 10 or 20\,s of silence before the
+speech; a $-60$\,dBFS noise floor after it; and ESC-50 environmental noise~\cite{piczak2015esc} (SNR 10\,dB) before or
+after.
+
+\textbf{Labels.} I align the normalised transcript to the reference (Levenshtein). A word is \emph{hallucinated} if it
+is an insertion over the added audio. When Whisper writes the sentence twice, the second copy is the hallucination, and
+each of its words has a \textbf{twin}: the same word in the real first copy. The twin controls for clip, condition and
+token.
+
+\textbf{Models.} \texttt{whisper-large-v3} (clean WER \cleanWERlarge) is the main model; \texttt{whisper-small}
+(\cleanWERsmall) produced too few hallucinations on dev to test the hypotheses. Both run as released through Hugging
+Face \texttt{transformers}~\cite{wolf2020transformers}, with greedy decoding. They are not trained, so they cannot
+overfit these data.
+
+\textbf{Explanations.} All use teacher forcing on the generated transcript and explain each token's logit $f$.
+\begin{enumerate}
+\item \textbf{Audio share.} An exact Shapley value~\cite{shapley1953value,lundberg2017shap} with two players, audio $a$
+and previous text $t$:
+$\phi_a=\tfrac12[(f(a,t)-f(\bar a,t))+(f(a,\bar t)-f(\bar a,\bar t))]$, symmetrically $\phi_t$, and
+\emph{audio share} $=|\phi_a|/(|\phi_a|+|\phi_t|)$. Absent audio $\bar a$ is the clip's log-mel floor; absent text
+$\bar t$ is zero embeddings. It is complete by construction and needs six forward passes, no gradients.
+\item \textbf{Integrated Gradients}~\cite{sundararajan2017ig} over the audio only, to find \emph{where} in time the
+evidence is, with completeness checked per token. IG over audio and text jointly does not converge: completeness is
+off by 100--400\,\% because the path towards zero text embeddings is chaotic (Fig.~\ref{fig:sanity}c).
+\item \textbf{Occlusion} of each second of audio and of each token of previous text.
+\item \textbf{Cross-attention}, as a comparison only.
+\end{enumerate}
+
+\textbf{Evaluating the explanations.} Cascading randomisation of the decoder~\cite{adebayo2018sanity}: a map passes if,
+after randomisation, it resembles the original less than a plain energy map does. Deletion and insertion of 1\,s chunks
+against random and energy orders. IG completeness. AUROCs have 95\,\% bootstrap CIs clustered by clip, since words of
+one copy are not independent.
+
+\textbf{Use of AI.} I wrote the code with Claude Code, a generative AI assistant; the design, the analysis and the
+decisions are mine.
+
+\section{Results}
+\input{results_body.tex}
+\input{phase2_body.tex}
+
+\section{Actions and insights}
+\input{actions_body.tex}
+
+\section{Discussion}
+\input{discussion_body.tex}
+
+\footnotesize
+\setlength{\bibsep}{1pt}
+\bibliographystyle{abbrvnat}
+\bibliography{refs}
+\end{document}

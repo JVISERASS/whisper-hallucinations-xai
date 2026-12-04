@@ -1,0 +1,86 @@
+{
+  "split": "test",
+  "H1_twin": {
+    "comparison": "alucinada vs gemela",
+    "n_hall": 1474,
+    "n_ref": 577,
+    "n_clips": 66,
+    "auroc": 0.986257463274458,
+    "ci": [
+      0.9694790245402962,
+      0.9935566235448975
+    ],
+    "accepted": true,
+    "auroc_logprob": 0.7046259955931701,
+    "ci_logprob": [
+      0.5762527175949717,
+      0.8299170388001262
+    ],
+    "mannwhitney_p": 5.004648240594609e-258
+  },
+  "H1_twin_sin_pre": {
+    "comparison": "alucinada vs gemela, sin audio delante (C6)",
+    "n_hall": 1473,
+    "n_ref": 577,
+    "n_clips": 65,
+    "auroc": 0.9869270202760021,
+    "ci": [
+      0.9688157300332086,
+      0.9943167761290967
+    ],
+    "accepted": true,
+    "auroc_logprob": 0.7044254701319299,
+    "ci_logprob": [
+      0.5634508054608331,
+      0.8333123441978738
+    ],
+    "mannwhitney_p": 1.1067113671693934e-258
+  },
+  "H1_all": {
+    "comparison": "alucinada vs todas las reales",
+    "n_hall": 1474,
+    "n_ref": 95807,
+    "n_clips": 386,
+    "auroc": 0.9898791185507375,
+    "ci": [
+      0.9746724098164696,
+      0.9961021169620948
+    ],
+    "accepted": true,
+    "auroc_logprob": 0.7151391495331403,
+    "ci_logprob": [
+      0.5835632953754921,
+      0.84681429443332
+    ],
+    "mannwhitney_p": 0.0
+  },
+  "H2": {
+    "recall_audio_share": 0.9728629579375848,
+    "recall_logprob": 0.24423337856173677,
+    "real_flagged_audio_share": 0.053158954982412555,
+    "real_flagged_logprob": 0.04313881031657395,
+    "recall_diff": 0.728629579375848,
+    "ci": [
+      0.46697312927115203,
+      0.8355867662170424
+    ],
+    "accepted": true,
+    "thresholds": {
+      "audio_share": 0.25885813267475255,
+      "token_logprob": -0.16765837371349335
+    }
+  },
+  "typology": {
+    "copia": {
+      "events": 57,
+      "words": 585,
+      "audio_share_median": 0.08693600151028465
+    },
+    "nuevo": {
+      "events": 30,
+      "words": 889,
+      "audio_share_median": 0.13570704111915255
+    },
+    "closing_events": 0
+  }
+}

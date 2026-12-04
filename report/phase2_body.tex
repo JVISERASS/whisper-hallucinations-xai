@@ -1,0 +1,36 @@
+\subsection{Does it hold up? (post hoc)}\label{sec:fase2}
+After opening test I ran a second set of experiments, with the dev thresholds unchanged, to test the audit's own
+doubts.
+
+\textbf{Real repetition.} Could a low audio share just mean ``predictable from the text''? I appended a real second
+reading of the sentence. Whisper skips it in \fOneDropOther{} of cases. When it writes it, its audio share halves
+(\fOneShareTwoOther{} vs.\ \fOneShareOneOther), and the edge rule (Section~4) would delete \fOneEdgeDelOther{} of those
+real words. A \emph{relative} rule, which compares each word with its first occurrence, keeps them but its recall drops
+to \fOneRelRecall. The audio share still separates hallucinated words from a real second reading (AUROC \fOneAUC).
+
+\textbf{The trigger.} With speech alone Whisper almost always ends the transcript (median P(end) \fTwoPeotClean); after
+20\,s of noise, only \fTwoPeotNoiseTwenty. Masking just the added audio makes it stop in \fTwoOccFlip{} of events. The
+non-speech \emph{keeps the transcript open}; the text supplies the content.
+
+\textbf{Copy heads.} Some decoder heads look at the twin just before the copy (head \fThreeTopHead: \fThreeTopScore{} of
+its attention, median \fThreeScoreMedian). Ablating the top \fThreeK{} removes \fThreeDevRed{} of hallucinated words on
+dev and \fThreeTestRed{} on test, but events only fall from \fThreeTestEvBase{} to \fThreeTestEvAbl: the heads lengthen
+copies rather than start them.
+
+\textbf{Sensitivity.} With the mean embedding as ``absent text'', the ranking holds (Spearman \fSixRho, AUROC
+\fSixAUCMean). Misheard words, which do have acoustic support, get the audio share of real words (\fSixSubShare).
+
+\textbf{Other languages, models and decoding} (Table~\ref{tab:rep}). The hallucination rate varies widely by language
+(\fFiveRateEn{} in English, \fFiveRateGl{} in Galician). H1 and H2 replicate in French and Galician with the Spanish
+thresholds. \texttt{large-v3-turbo} replicates H1, but needs its own threshold. With beam search and temperature
+fallback Whisper hallucinates less but still does, and the log-prob catches up (H2 not met). In long audio with 20\,s
+gaps, it inserts text in \fFourBPrevTwenty{} of gaps (\fFourBPrevHalf{} after 0.5\,s gaps), so the failure is not an
+artefact of short clips.
+
+\begin{table}[!htb]\centering\footnotesize
+\caption{Replication with the Spanish thresholds (test). H1: AUROC hallucinated vs.\ twin. H2: recall of the audio
+share (AS) and token log-prob (LP); in brackets, real words flagged by AS. $^\dagger$ fewer than 10 clips with a
+hallucination; $^\ast$ H2 not met.}
+\label{tab:rep}
+\input{replication_table.tex}
+\end{table}

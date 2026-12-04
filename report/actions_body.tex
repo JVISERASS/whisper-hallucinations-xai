@@ -1,0 +1,32 @@
+\begin{table}[!htb]
+\centering\small
+\caption{Detector and baselines on \confirmSplit{} (thresholds fixed on dev). Recall = hallucinated words flagged.
+WER after removing flagged words. Silero VAD trims the non-speech and the clip is transcribed again.}
+\label{tab:det}
+\input{detector_table.tex}
+\end{table}
+
+\textbf{A hallucination detector (H2).} Flag the words whose audio share falls below a threshold, set on dev as the
+highest recall that flags at most 5\,\% of real words. On test (Table~\ref{tab:det}) it finds \textbf{\recallAS} of
+hallucinated words, against \recallLP{} for the log-prob at the same budget: \textbf{H2 holds}. But hallucinations are
+rare, so deleting every flagged word \emph{raises} WER (\werBefore{} $\to$ \werAfterAS). Whisper's own silence rule
+catches nothing.
+
+\textbf{The explanation says where to look.} The copy is a contiguous stretch at the end of the transcript. The
+\textbf{edge rule} flags only the longest prefix or suffix with a low audio share. It keeps the recall
+(\textbf{\recallEdge}), flags \flagEdge{} of real words and lowers WER to \textbf{\werAfterEdge}. Position alone does
+not do the work: the log-prob with the same rule finds \recallEdgeLP.
+
+\textbf{Fixing it upstream.} The explanation says the content comes from the text, and the non-speech only keeps the
+transcript open. So removing the non-speech should be enough, and it is: Silero VAD~\cite{silero2024vad} plus a new
+transcription leaves \vadHallAfter{} hallucinated words (WER \vadWER). This is the best option when the pipeline can be
+changed; the detector is for auditing transcripts that already exist.
+
+\textbf{Recommendations for the stakeholder.}
+\begin{enumerate}
+\item Do not give \texttt{whisper-large-v3} windows with $\geq 10$\,s of non-speech after the speech: trim them with a
+VAD.
+\item Otherwise, review the final stretch with a low audio share. Do not delete word by word.
+\item Treat a repeated sentence, or a stray title or question after the speech, as a warning sign.
+\item Do not use attention maps as evidence of acoustic support~\cite{jain2019attention}.
+\end{enumerate}
