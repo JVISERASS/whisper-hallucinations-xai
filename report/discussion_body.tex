@@ -2,7 +2,7 @@
 \textbf{The thesis.} Here, \texttt{whisper-large-v3} hallucinations do not take their content from the audio. When
 non-speech is left over in the window, the decoder fills it with its own text, mostly a copy of the sentence. The
 non-speech is the trigger: it keeps the transcript open. A simple, exact explanation separates these words from real
-ones better than the model's confidence, and this replicates across languages, model sizes and decoding.
+ones better than the model's confidence, and this replicates across languages, in large-v3-turbo and with beam search.
 
 \textbf{The explanations corrected labels.} One dev event with silence before the speech had its \emph{first} copy
 labelled as hallucinated, but its audio share (0.37) was that of a real word; Whisper's timestamps confirmed the label
